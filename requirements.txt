@@ -1,0 +1,8 @@
+numpy
+opencv-python
+pillow
+torch
+open3d==0.19.0
+pyrealsense2==2.57.7.10387
+dearpygui
+glfw

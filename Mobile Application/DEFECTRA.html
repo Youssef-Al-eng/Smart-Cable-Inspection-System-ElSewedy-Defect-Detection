@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ScanPro v4</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+
+:root{
+  --bg:#080E1A;--surface:#0F1829;--card:#141E30;--card2:#192338;--border:#1E2D45;--border2:#263650;
+  --accent:#00D4FF;--accent2:#7B5EA7;--green:#22C55E;--red:#EF4444;--amber:#F59E0B;
+  --text:#E8F4FD;--muted:#5B7A9D;--pill:#1A2A40;
+  --font:'DM Sans',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+
+html,body{height:100%;background:#04080F;font-family:var(--font);color:var(--text);display:flex;align-items:center;justify-content:center;padding:20px 0}
+
+/* ── PHONE SHELL ── */
+.phone{
+  width:375px;height:812px;background:var(--bg);border-radius:44px;
+  border:1.5px solid rgba(0,212,255,0.15);overflow:hidden;
+  position:relative;display:flex;flex-direction:column;
+  box-shadow:0 0 0 6px #060B15,0 40px 120px rgba(0,0,0,0.8),0 0 60px rgba(0,212,255,0.04);
+}
+
+/* notch */
+.phone::before{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:120px;height:30px;background:#060B15;border-radius:0 0 18px 18px;z-index:99;
+}
+
+/* status bar */
+.status-bar{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 24px 6px;font-size:11px;color:var(--muted);font-family:var(--mono);
+  flex-shrink:0;z-index:10;position:relative;
+}
+.status-icons{display:flex;gap:6px;align-items:center}
+.status-icons svg{width:14px;height:14px;stroke:var(--muted);stroke-width:2;fill:none}
+
+/* screen wrapper */
+.screens{flex:1;overflow:hidden;position:relative}
+.screen{position:absolute;inset:0;overflow-y:auto;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity 0.3s ease,transform 0.3s ease}
+.screen.active{opacity:1;pointer-events:all;transform:translateY(0)}
+.screen::-webkit-scrollbar{display:none}
+
+/* nav */
+.nav{
+  display:flex;background:rgba(10,16,28,0.96);border-top:1px solid var(--border);
+  padding:6px 8px 10px;flex-shrink:0;backdrop-filter:blur(20px);
+}
+.nav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:7px 4px;cursor:pointer;border:none;background:none;
+  color:var(--muted);font-family:var(--font);font-size:9.5px;font-weight:500;
+  border-radius:14px;transition:all 0.2s;position:relative;
+}
+.nav-btn.active{color:var(--accent)}
+.nav-btn.active::before{
+  content:'';position:absolute;top:0;left:20%;right:20%;height:2px;
+  background:var(--accent);border-radius:0 0 3px 3px;
+}
+.nav-btn svg{width:21px;height:21px;stroke-width:1.7;transition:transform 0.2s}
+.nav-btn.active svg{transform:scale(1.1)}
+.nav-btn:active{transform:scale(0.94)}
+
+/* ── TYPOGRAPHY ── */
+.page-title{font-size:20px;font-weight:700;letter-spacing:-0.4px}
+.page-sub{font-size:12px;color:var(--muted);margin-top:1px;font-weight:400}
+.section-label{
+  font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;
+  color:var(--muted);padding:14px 18px 6px;
+}
+
+/* ── BADGE ── */
+.badge{font-size:10.5px;font-family:var(--mono);padding:3px 10px;border-radius:20px;font-weight:500;letter-spacing:0.02em}
+.badge-green{background:rgba(34,197,94,0.14);color:#4ADE80;border:1px solid rgba(34,197,94,0.2)}
+.badge-red{background:rgba(239,68,68,0.14);color:#F87171;border:1px solid rgba(239,68,68,0.2)}
+.badge-yellow{background:rgba(245,158,11,0.14);color:#FCD34D;border:1px solid rgba(245,158,11,0.2)}
+.badge-blue{background:rgba(0,212,255,0.1);color:var(--accent);border:1px solid rgba(0,212,255,0.2)}
+.badge-purple{background:rgba(123,94,167,0.14);color:#A78BFA;border:1px solid rgba(123,94,167,0.2)}
+
+/* ── CARDS ── */
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:18px;margin:6px 14px;padding:16px;
+  transition:border-color 0.2s,transform 0.15s;
+}
+.card:active{transform:scale(0.985)}
+.card.tappable{cursor:pointer}
+.card.tappable:hover{border-color:var(--border2)}
+
+/* stat row */
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 14px;margin-bottom:8px}
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:14px;cursor:pointer;
+  transition:all 0.2s;
+}
+.stat-card:hover{border-color:var(--border2);background:var(--card)}
+.stat-card:active{transform:scale(0.97)}
+.stat-val{font-size:24px;font-weight:700;font-family:var(--mono);line-height:1}
+.stat-label{font-size:11px;color:var(--muted);margin-top:5px;font-weight:500}
+.stat-trend{font-size:10px;margin-top:7px;font-family:var(--mono)}
+.trend-up{color:var(--green)}.trend-dn{color:var(--red)}.trend-neu{color:var(--muted)}
+
+/* ── BARS ── */
+.bar-wrap{margin:10px 0}
+.bar-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;font-weight:500}
+.bar-track{background:rgba(255,255,255,0.04);border-radius:99px;height:7px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;transition:width 0.8s cubic-bezier(.4,0,.2,1)}
+
+/* ── LIVE CAM ── */
+.cam-wrap{
+  margin:8px 14px;border-radius:20px;overflow:hidden;
+  border:1px solid var(--border);position:relative;
+  background:#06101E;
+}
+.cam-body{
+  position:relative;height:190px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 70%,#0C1E38 0%,#060D18 100%);
+}
+.cam-hud-top{
+  position:absolute;top:10px;left:12px;right:12px;
+  display:flex;justify-content:space-between;align-items:center;z-index:5;
+}
+.live-pill{
+  display:flex;align-items:center;gap:5px;background:rgba(239,68,68,0.88);
+  padding:4px 10px;border-radius:20px;font-size:10.5px;font-weight:700;letter-spacing:0.06em;
+}
+.live-dot{width:6px;height:6px;background:#fff;border-radius:50%;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+
+.cam-crosshair{position:absolute;inset:0;pointer-events:none;z-index:4}
+.cam-footer{
+  display:flex;gap:7px;padding:9px 12px;
+  background:rgba(6,13,24,0.85);border-top:1px solid var(--border);
+  backdrop-filter:blur(8px);
+}
+.cam-stat{
+  background:rgba(26,42,64,0.8);border:1px solid var(--border);
+  border-radius:9px;padding:4px 9px;font-size:10px;font-family:var(--mono);color:var(--muted);
+  display:flex;align-items:center;gap:4px;
+}
+.cam-stat b{color:var(--accent);font-weight:500}
+
+/* defect pulse */
+.defect-box{fill:rgba(239,68,68,0.08);stroke:#EF4444;stroke-width:1.5;stroke-dasharray:4 2;animation:pulse-box 2.4s ease-in-out infinite}
+@keyframes pulse-box{0%,100%{opacity:1;stroke-width:1.5}50%{opacity:0.45;stroke-width:1}}
+.scan-line{animation:scan-move 2.8s linear infinite}
+@keyframes scan-move{0%{transform:translateX(-220px)}100%{transform:translateX(300px)}}
+
+/* corner markers */
+.corner-tl,.corner-tr,.corner-bl,.corner-br{position:absolute;width:16px;height:16px;opacity:0.6}
+.corner-tl{top:8px;left:8px;border-top:2px solid var(--accent);border-left:2px solid var(--accent)}
+.corner-tr{top:8px;right:8px;border-top:2px solid var(--accent);border-right:2px solid var(--accent)}
+.corner-bl{bottom:8px;left:8px;border-bottom:2px solid var(--accent);border-left:2px solid var(--accent)}
+.corner-br{bottom:8px;right:8px;border-bottom:2px solid var(--accent);border-right:2px solid var(--accent)}
+
+/* ── ALERT ITEMS ── */
+.alert-item{
+  display:flex;align-items:flex-start;gap:13px;padding:14px 16px;
+  border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.15s;
+}
+.alert-item:hover{background:rgba(255,255,255,0.02)}
+.alert-item:active{background:rgba(255,255,255,0.04)}
+.alert-icon{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.alert-icon svg{width:18px;height:18px;stroke-width:2}
+.alert-title{font-size:13.5px;font-weight:600}
+.alert-meta{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+.alert-time{font-size:10px;color:var(--muted);font-family:var(--mono);margin-left:auto;flex-shrink:0;padding-top:2px}
+.alert-chevron{color:var(--border2);font-size:14px;margin-left:4px;margin-top:2px}
+
+/* ── REVIEW ── */
+.review-card{
+  display:flex;align-items:center;gap:13px;padding:14px 16px;
+  border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.15s;
+}
+.review-card:hover{background:rgba(255,255,255,0.02)}
+.review-thumb{
+  width:68px;height:58px;border-radius:12px;overflow:hidden;
+  background:var(--surface);border:1px solid var(--border);flex-shrink:0;
+}
+.review-actions{display:flex;gap:7px;margin-top:8px}
+.btn-sm{
+  flex:1;padding:6px;border-radius:9px;font-size:11px;font-weight:600;
+  border:none;cursor:pointer;font-family:var(--font);transition:all 0.15s;
+}
+.btn-approve{background:rgba(34,197,94,0.15);color:var(--green);border:1px solid rgba(34,197,94,0.25)}
+.btn-reject{background:rgba(239,68,68,0.12);color:var(--red);border:1px solid rgba(239,68,68,0.2)}
+.btn-sm:active{transform:scale(0.95)}
+
+/* ── USER ROWS ── */
+.user-row{
+  display:flex;align-items:center;gap:13px;padding:13px 16px;
+  border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.15s;
+}
+.user-row:hover{background:rgba(255,255,255,0.02)}
+.user-row:active{background:rgba(255,255,255,0.04)}
+.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;border:1.5px solid transparent}
+.user-name{font-size:13.5px;font-weight:600}
+.user-role{font-size:11.5px;color:var(--muted);margin-top:2px}
+.user-chevron{color:var(--border2);margin-left:auto;font-size:14px}
+
+/* ── MODAL / DETAIL SHEET ── */
+.sheet-overlay{
+  position:fixed;inset:0;background:rgba(4,8,15,0.85);
+  z-index:200;opacity:0;pointer-events:none;transition:opacity 0.3s;
+  display:flex;align-items:flex-end;justify-content:center;
+}
+.sheet-overlay.open{opacity:1;pointer-events:all}
+.sheet{
+  width:375px;max-height:88%;background:var(--surface);
+  border-radius:28px 28px 0 0;border:1px solid var(--border2);
+  border-bottom:none;overflow-y:auto;
+  transform:translateY(100%);transition:transform 0.4s cubic-bezier(.32,.72,0,1);
+}
+.sheet-overlay.open .sheet{transform:translateY(0)}
+.sheet::-webkit-scrollbar{display:none}
+.sheet-handle{width:36px;height:4px;background:var(--border2);border-radius:99px;margin:12px auto 0}
+.sheet-header{padding:16px 20px 10px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.sheet-title{font-size:17px;font-weight:700}
+.sheet-close{
+  width:30px;height:30px;border-radius:50%;background:var(--card);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);
+  font-size:16px;transition:all 0.15s;
+}
+.sheet-close:hover{background:var(--border);color:var(--text)}
+.sheet-body{padding:16px 20px 30px}
+
+/* detail row inside sheet */
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.detail-row:last-child{border-bottom:none}
+.detail-label{font-size:12px;color:var(--muted);font-weight:500}
+.detail-val{font-size:13px;font-weight:600;font-family:var(--mono);text-align:right}
+
+/* confidence ring */
+.conf-ring{display:flex;align-items:center;justify-content:center;padding:20px 0 10px}
+
+/* mini timeline */
+.timeline-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.timeline-line{width:1px;background:var(--border);flex:1;margin-left:4px}
+
+/* chart bars */
+.chart-bar{
+  flex:1;border-radius:4px 4px 0 0;cursor:pointer;
+  transition:opacity 0.15s,filter 0.15s;
+}
+.chart-bar:hover{filter:brightness(1.3);opacity:1!important}
+
+/* ring chart */
+.donut-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center}
+.donut-center{position:absolute;text-align:center}
+
+/* scan animation for cam */
+@keyframes grid-fade{0%,100%{opacity:0.04}50%{opacity:0.1}}
+.cam-grid{animation:grid-fade 3s ease-in-out infinite}
+
+/* pulse rings */
+@keyframes ring-pulse{0%{r:0;opacity:0.6}100%{r:18;opacity:0}}
+.ring-pulse{animation:ring-pulse 2s ease-out infinite}
+
+/* page header */
+.page-header{padding:14px 18px 10px;display:flex;justify-content:space-between;align-items:flex-start}
+
+/* stats sparkline */
+.sparkline{display:flex;align-items:flex-end;gap:3px;height:36px}
+.spark-bar{width:3px;border-radius:2px 2px 0 0;background:var(--accent);opacity:0.5}
+
+/* ── NOTIFICATION DOT ── */
+.notif-dot{
+  position:absolute;top:5px;right:18px;
+  width:7px;height:7px;background:var(--red);border-radius:50%;
+  border:2px solid var(--bg);
+}
+
+/* ── DONUT chart ── */
+.donut svg{overflow:visible}
+
+/* section divider */
+.divider{height:1px;background:var(--border);margin:0 14px}
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <!-- Notch -->
+  <div class="status-bar">
+    <span style="font-family:var(--mono)">09:41</span>
+    <span style="font-weight:700;font-size:13px;letter-spacing:0.05em;color:var(--accent)">SCANPRO</span>
+    <div class="status-icons">
+      <svg viewBox="0 0 24 24"><path d="M1 6l4.5 4.5L12 4l6.5 6.5L23 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg viewBox="0 0 24 24"><rect x="2" y="7" width="15" height="11" rx="2"/><path d="M22 11v4" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+
+  <div class="screens">
+
+    <!-- ══════════════ LIVE ══════════════ -->
+    <div class="screen active" id="s-live">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Live Detection</div>
+          <div class="page-sub">RealSense D435i · 60 FPS</div>
+        </div>
+        <span class="badge badge-green">● Online</span>
+      </div>
+
+      <!-- Camera -->
+      <div class="cam-wrap">
+        <div class="cam-body" id="camBody">
+          <div class="corner-tl"></div><div class="corner-tr"></div>
+          <div class="corner-bl"></div><div class="corner-br"></div>
+
+          <svg width="100%" height="100%" style="position:absolute;inset:0">
+            <!-- grid -->
+            <defs>
+              <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+                <path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(0,212,255,0.06)" stroke-width="0.5"/>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#grid)" class="cam-grid"/>
+
+            <!-- Cable 1 with defect -->
+            <g>
+              <rect x="14" y="62" width="320" height="26" rx="13" fill="#1A3356" stroke="#2A4E7A" stroke-width="1.2"/>
+              <rect x="14" y="66" width="320" height="6" rx="3" fill="#2A4E7A" opacity=".55"/>
+              <rect x="14" y="75" width="320" height="5" rx="2.5" fill="#2A4E7A" opacity=".3"/>
+              <!-- connector ends -->
+              <rect x="6" y="60" width="12" height="30" rx="4" fill="#223752" stroke="#2A4E7A" stroke-width="1"/>
+              <rect x="330" y="60" width="12" height="30" rx="4" fill="#223752" stroke="#2A4E7A" stroke-width="1"/>
+              <!-- scan shimmer -->
+              <rect class="scan-line" x="-50" y="62" width="40" height="26" rx="6" fill="rgba(0,212,255,0.12)"/>
+              <!-- defect zone -->
+              <rect class="defect-box" x="118" y="52" width="50" height="46" rx="5"/>
+              <circle cx="143" cy="75" r="0" fill="rgba(239,68,68,0.2)" class="ring-pulse"/>
+              <circle cx="143" cy="75" r="0" fill="rgba(239,68,68,0.12)" style="animation:ring-pulse 2s ease-out 0.7s infinite"/>
+              <!-- label -->
+              <rect x="118" y="41" width="72" height="16" rx="4" fill="rgba(239,68,68,0.85)"/>
+              <text x="154" y="53" font-size="9.5" fill="white" font-family="DM Sans,sans-serif" font-weight="700" text-anchor="middle">Scratch  94%</text>
+            </g>
+
+            <!-- Cable 2 clean -->
+            <g opacity="0.65">
+              <rect x="14" y="118" width="320" height="24" rx="12" fill="#152640" stroke="#1E3A5A" stroke-width="1"/>
+              <rect x="14" y="122" width="320" height="5" rx="2.5" fill="#1E3A5A" opacity=".5"/>
+              <rect x="6" y="116" width="11" height="28" rx="4" fill="#1A2F4A" stroke="#1E3A5A" stroke-width="1"/>
+              <rect x="331" y="116" width="11" height="28" rx="4" fill="#1A2F4A" stroke="#1E3A5A" stroke-width="1"/>
+              <rect class="scan-line" x="-50" y="118" width="40" height="24" rx="6" fill="rgba(0,212,255,0.07)" style="animation-delay:1.4s"/>
+              <!-- ok checks -->
+              <circle cx="90" cy="130" r="7" fill="rgba(34,197,94,0.15)" stroke="#22C55E" stroke-width="1.2"/>
+              <path d="M87 130 L89.5 132.5 L94 128" stroke="#22C55E" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="240" cy="130" r="7" fill="rgba(34,197,94,0.15)" stroke="#22C55E" stroke-width="1.2"/>
+              <path d="M237 130 L239.5 132.5 L244 128" stroke="#22C55E" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="101" y="134" font-size="8.5" fill="#22C55E" font-family="DM Sans,sans-serif">Clean</text>
+            </g>
+
+            <!-- Cable 3 partial -->
+            <g opacity="0.5">
+              <rect x="14" y="166" width="320" height="20" rx="10" fill="#101E32" stroke="#192D47" stroke-width="1"/>
+              <rect x="6" y="164" width="10" height="24" rx="4" fill="#14243A" stroke="#192D47" stroke-width="1"/>
+              <rect x="331" y="164" width="10" height="24" rx="4" fill="#14243A" stroke="#192D47" stroke-width="1"/>
+              <rect class="scan-line" x="-50" y="166" width="40" height="20" rx="6" fill="rgba(0,212,255,0.05)" style="animation-delay:0.7s"/>
+            </g>
+          </svg>
+
+          <div class="cam-hud-top">
+            <div class="live-pill"><div class="live-dot"></div>LIVE</div>
+            <div style="display:flex;gap:6px">
+              <div style="background:rgba(8,14,26,0.8);border:1px solid rgba(239,68,68,0.35);border-radius:8px;padding:3px 8px;font-size:10px;font-family:var(--mono);color:#F87171;font-weight:600">⚠ 1 DEFECT</div>
+              <div style="background:rgba(8,14,26,0.8);border:1px solid var(--border);border-radius:8px;padding:3px 8px;font-size:10px;font-family:var(--mono);color:var(--muted)" id="frameNum">F:03842</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cam-footer">
+          <div class="cam-stat">FPS <b id="fps">58</b></div>
+          <div class="cam-stat">Dist <b id="dist">0.47m</b></div>
+          <div class="cam-stat">Conf <b id="conf">94%</b></div>
+          <div class="cam-stat">Temp <b id="temp">42°C</b></div>
+          <div class="cam-stat" style="margin-left:auto;cursor:pointer;border-color:rgba(0,212,255,0.3);color:var(--accent)" onclick="openSheet('sheet-cam')">Details ›</div>
+        </div>
+      </div>
+
+      <!-- Stats row -->
+      <div class="section-label">Session Overview</div>
+      <div class="stat-row">
+        <div class="stat-card" onclick="openSheet('sheet-defects')">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div class="stat-val" style="color:var(--red)" id="defect-count">7</div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" opacity="0.5"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+          </div>
+          <div class="stat-label">Defects found</div>
+          <div class="stat-trend trend-dn">▲ +2 this hour</div>
+          <div class="sparkline" style="margin-top:8px" id="spark1"></div>
+        </div>
+        <div class="stat-card" onclick="openSheet('sheet-clean')">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div class="stat-val" style="color:var(--green)" id="clean-count">143</div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" opacity="0.5"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="stat-label">Clean parts</div>
+          <div class="stat-trend trend-up">▲ +18 today</div>
+          <div class="sparkline" style="margin-top:8px" id="spark2"></div>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-card" onclick="openSheet('sheet-accuracy')">
+          <div class="stat-val" style="color:var(--accent)">94.8%</div>
+          <div class="stat-label">Model accuracy</div>
+          <div class="stat-trend trend-up">▲ +0.3% vs yesterday</div>
+        </div>
+        <div class="stat-card" onclick="openSheet('sheet-depth')">
+          <div class="stat-val" style="color:var(--amber)" id="depth-live">0.31m</div>
+          <div class="stat-label">Avg depth</div>
+          <div class="stat-trend trend-neu">— within range</div>
+        </div>
+      </div>
+
+      <!-- Mini hourly chart -->
+      <div class="section-label">Hourly Detections</div>
+      <div class="card" style="padding:12px">
+        <div style="display:flex;align-items:flex-end;gap:4px;height:52px;padding-bottom:2px" id="hourlyChart"></div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;padding:0 2px">
+          <span style="font-size:9.5px;color:var(--muted);font-family:var(--mono)">06:00</span>
+          <span style="font-size:9.5px;color:var(--muted);font-family:var(--mono)">08:00</span>
+          <span style="font-size:9.5px;color:var(--muted);font-family:var(--mono)">10:00</span>
+          <span style="font-size:9.5px;color:var(--accent);font-family:var(--mono);font-weight:600">Now</span>
+        </div>
+        <div style="display:flex;gap:14px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+          <div style="display:flex;align-items:center;gap:5px;font-size:11px"><div style="width:8px;height:8px;border-radius:2px;background:var(--green)"></div><span style="color:var(--muted)">Clean</span></div>
+          <div style="display:flex;align-items:center;gap:5px;font-size:11px"><div style="width:8px;height:8px;border-radius:2px;background:var(--red)"></div><span style="color:var(--muted)">Defects</span></div>
+        </div>
+      </div>
+
+      <div style="height:16px"></div>
+    </div>
+
+    <!-- ══════════════ ALERTS ══════════════ -->
+    <div class="screen" id="s-alerts">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Alerts</div>
+          <div class="page-sub">Last 24 hours · 5 total</div>
+        </div>
+        <span class="badge badge-red">3 New</span>
+      </div>
+
+      <!-- Filter pills -->
+      <div style="display:flex;gap:8px;padding:4px 16px 12px;overflow-x:auto" id="alertFilters">
+        <div class="filter-pill active" onclick="filterAlerts('all',this)">All</div>
+        <div class="filter-pill" onclick="filterAlerts('critical',this)">Critical</div>
+        <div class="filter-pill" onclick="filterAlerts('warning',this)">Warning</div>
+        <div class="filter-pill" onclick="filterAlerts('info',this)">Info</div>
+      </div>
+
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:18px;margin:0 14px;overflow:hidden">
+        <div class="alert-item" onclick="openAlertSheet(0)" data-sev="critical">
+          <div class="alert-icon" style="background:rgba(239,68,68,0.12)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--red)"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+          </div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:6px">
+              <div class="alert-title">Critical Defect Detected</div>
+              <span class="badge badge-red" style="font-size:9px;padding:1px 6px">NEW</span>
+            </div>
+            <div class="alert-meta">Surface crack · Zone A-3 · Part #2041 · Conf 97%</div>
+          </div>
+          <div>
+            <div class="alert-time">09:38</div>
+            <div class="alert-chevron">›</div>
+          </div>
+        </div>
+        <div class="alert-item" onclick="openAlertSheet(1)" data-sev="warning">
+          <div class="alert-icon" style="background:rgba(245,158,11,0.12)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--amber)"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+          </div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:6px">
+              <div class="alert-title">Depth Anomaly</div>
+              <span class="badge badge-red" style="font-size:9px;padding:1px 6px">NEW</span>
+            </div>
+            <div class="alert-meta">+0.8mm deviation · Part #2038 · Zone B-1</div>
+          </div>
+          <div>
+            <div class="alert-time">09:21</div>
+            <div class="alert-chevron">›</div>
+          </div>
+        </div>
+        <div class="alert-item" onclick="openAlertSheet(2)" data-sev="critical">
+          <div class="alert-icon" style="background:rgba(239,68,68,0.12)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--red)"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+          </div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:6px">
+              <div class="alert-title">Multiple Defects · Batch B-12</div>
+              <span class="badge badge-red" style="font-size:9px;padding:1px 6px">NEW</span>
+            </div>
+            <div class="alert-meta">3 defects auto-flagged · Batch halted</div>
+          </div>
+          <div>
+            <div class="alert-time">08:55</div>
+            <div class="alert-chevron">›</div>
+          </div>
+        </div>
+        <div class="alert-item" onclick="openAlertSheet(3)" data-sev="info">
+          <div class="alert-icon" style="background:rgba(34,197,94,0.12)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div style="flex:1">
+            <div class="alert-title">Batch A-11 Cleared</div>
+            <div class="alert-meta">50/50 parts passed · Total time 14m 22s</div>
+          </div>
+          <div>
+            <div class="alert-time">08:30</div>
+            <div class="alert-chevron">›</div>
+          </div>
+        </div>
+        <div class="alert-item" onclick="openAlertSheet(4)" data-sev="info">
+          <div class="alert-icon" style="background:rgba(0,212,255,0.1)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+          <div style="flex:1">
+            <div class="alert-title">Model Updated · v2.4</div>
+            <div class="alert-meta">YOLO best.pt deployed · +1.2% accuracy</div>
+          </div>
+          <div>
+            <div class="alert-time">07:00</div>
+            <div class="alert-chevron">›</div>
+          </div>
+        </div>
+      </div>
+      <div style="height:20px"></div>
+    </div>
+
+    <!-- ══════════════ STATS ══════════════ -->
+    <div class="screen" id="s-stats">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Analytics</div>
+          <div class="page-sub">Week · May 1–5, 2026</div>
+        </div>
+        <span class="badge badge-blue">Live</span>
+      </div>
+
+      <!-- KPI row -->
+      <div class="stat-row">
+        <div class="stat-card" onclick="openSheet('sheet-weekly')">
+          <div class="stat-val">1,284</div>
+          <div class="stat-label">Total scanned</div>
+          <div class="stat-trend trend-up">▲ 12% vs last week</div>
+        </div>
+        <div class="stat-card" onclick="openSheet('sheet-defrate')">
+          <div class="stat-val" style="color:var(--red)">4.8%</div>
+          <div class="stat-label">Defect rate</div>
+          <div class="stat-trend trend-up">▼ -0.6% improved</div>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-card" onclick="openSheet('sheet-uptime')">
+          <div class="stat-val" style="color:var(--green)">99.1%</div>
+          <div class="stat-label">System uptime</div>
+          <div class="stat-trend trend-up">▲ +0.1%</div>
+        </div>
+        <div class="stat-card" onclick="openSheet('sheet-mttr')">
+          <div class="stat-val" style="color:var(--amber)">2.3s</div>
+          <div class="stat-label">Avg scan time</div>
+          <div class="stat-trend trend-up">▼ -0.4s faster</div>
+        </div>
+      </div>
+
+      <!-- Defect breakdown donut -->
+      <div class="section-label">Defect Breakdown</div>
+      <div class="card" onclick="openSheet('sheet-breakdown')">
+        <div style="display:flex;align-items:center;gap:16px">
+          <div class="donut-wrap">
+            <svg width="90" height="90" viewBox="0 0 90 90">
+              <circle cx="45" cy="45" r="36" fill="none" stroke="var(--border)" stroke-width="10"/>
+              <circle cx="45" cy="45" r="36" fill="none" stroke="var(--red)" stroke-width="10" stroke-dasharray="85.8 140.9" stroke-dashoffset="0" stroke-linecap="round"/>
+              <circle cx="45" cy="45" r="36" fill="none" stroke="var(--amber)" stroke-width="10" stroke-dasharray="65.4 161.3" stroke-dashoffset="-86" stroke-linecap="round"/>
+              <circle cx="45" cy="45" r="36" fill="none" stroke="var(--accent)" stroke-width="10" stroke-dasharray="47.4 179.3" stroke-dashoffset="-152" stroke-linecap="round"/>
+              <circle cx="45" cy="45" r="36" fill="none" stroke="var(--accent2)" stroke-width="10" stroke-dasharray="27.1 199.6" stroke-dashoffset="-200" stroke-linecap="round"/>
+            </svg>
+            <div class="donut-center">
+              <div style="font-size:16px;font-weight:700;font-family:var(--mono)">62</div>
+              <div style="font-size:9px;color:var(--muted)">defects</div>
+            </div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="display:flex;align-items:center;gap:6px"><div style="width:8px;height:8px;border-radius:2px;background:var(--red)"></div><span style="font-size:12px">Surface Crack</span></div>
+              <span style="font-size:12px;font-family:var(--mono);color:var(--red);font-weight:600">38%</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="display:flex;align-items:center;gap:6px"><div style="width:8px;height:8px;border-radius:2px;background:var(--amber)"></div><span style="font-size:12px">Depth Deviation</span></div>
+              <span style="font-size:12px;font-family:var(--mono);color:var(--amber);font-weight:600">29%</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="display:flex;align-items:center;gap:6px"><div style="width:8px;height:8px;border-radius:2px;background:var(--accent)"></div><span style="font-size:12px">Scratch</span></div>
+              <span style="font-size:12px;font-family:var(--mono);color:var(--accent);font-weight:600">21%</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="display:flex;align-items:center;gap:6px"><div style="width:8px;height:8px;border-radius:2px;background:var(--accent2)"></div><span style="font-size:12px">Contamination</span></div>
+              <span style="font-size:12px;font-family:var(--mono);color:var(--accent2);font-weight:600">12%</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600">
+          <span>View full breakdown</span><span style="margin-left:auto">›</span>
+        </div>
+      </div>
+
+      <!-- Weekly chart -->
+      <div class="section-label">Daily Scans</div>
+      <div class="card" onclick="openSheet('sheet-weekly')" style="padding:14px 12px">
+        <div style="display:flex;align-items:flex-end;gap:7px;height:80px" id="weekChart"></div>
+        <div style="display:flex;justify-content:space-around;margin-top:7px">
+          <span style="font-size:10px;color:var(--muted);font-family:var(--mono)">Mon</span>
+          <span style="font-size:10px;color:var(--muted);font-family:var(--mono)">Tue</span>
+          <span style="font-size:10px;color:var(--muted);font-family:var(--mono)">Wed</span>
+          <span style="font-size:10px;color:var(--muted);font-family:var(--mono)">Thu</span>
+          <span style="font-size:10px;color:var(--accent);font-family:var(--mono);font-weight:600">Fri</span>
+        </div>
+      </div>
+
+      <div style="height:16px"></div>
+    </div>
+
+    <!-- ══════════════ REVIEW ══════════════ -->
+    <div class="screen" id="s-review">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Image Review</div>
+          <div class="page-sub">Flagged snapshots · Batch B-12</div>
+        </div>
+        <span class="badge badge-yellow">12 Pending</span>
+      </div>
+
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:18px;margin:0 14px;overflow:hidden" id="reviewList"></div>
+      <div style="height:16px"></div>
+    </div>
+
+    <!-- ══════════════ USERS ══════════════ -->
+    <div class="screen" id="s-users">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Team</div>
+          <div class="page-sub">Access control · Shift A</div>
+        </div>
+        <span class="badge badge-green">5 Active</span>
+      </div>
+
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:18px;margin:0 14px;overflow:hidden" id="userList"></div>
+
+      <div class="section-label">Shift Performance</div>
+      <div class="card" onclick="openSheet('sheet-perf')">
+        <div id="perfBars"></div>
+        <div style="display:flex;align-items:center;gap:4px;margin-top:4px;color:var(--accent);font-size:12px;font-weight:600">
+          <span>View detailed report</span><span style="margin-left:auto">›</span>
+        </div>
+      </div>
+
+      <div style="height:16px"></div>
+    </div>
+
+  </div><!-- /screens -->
+
+  <!-- Nav -->
+  <div class="nav">
+    <button class="nav-btn active" onclick="switchTab('live',this)" id="nav-live">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+      Live
+    </button>
+    <button class="nav-btn" onclick="switchTab('alerts',this)" id="nav-alerts" style="position:relative">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+      <div class="notif-dot"></div>
+      Alerts
+    </button>
+    <button class="nav-btn" onclick="switchTab('stats',this)" id="nav-stats">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Analytics
+    </button>
+    <button class="nav-btn" onclick="switchTab('review',this)" id="nav-review">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      Review
+    </button>
+    <button class="nav-btn" onclick="switchTab('users',this)" id="nav-users">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      Team
+    </button>
+  </div>
+</div>
+
+<!-- ══ SHEET OVERLAY ══ -->
+<div class="sheet-overlay" id="sheetOverlay" onclick="closeSheet(event)">
+  <div class="sheet" id="sheetContent">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title" id="sheetTitle">Details</div>
+      <div class="sheet-close" onclick="closeSheetDirect()">✕</div>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<style>
+.filter-pill{
+  padding:5px 14px;border-radius:20px;font-size:12px;font-weight:500;
+  background:var(--card);border:1px solid var(--border);color:var(--muted);
+  cursor:pointer;white-space:nowrap;transition:all 0.2s;flex-shrink:0;
+}
+.filter-pill.active{background:rgba(0,212,255,0.1);border-color:rgba(0,212,255,0.3);color:var(--accent)}
+</style>
+
+<script>
+/* ── NAV ── */
+function switchTab(tab, el) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(n => n.classList.remove('active'));
+  document.getElementById('s-' + tab).classList.add('active');
+  el.classList.add('active');
+}
+
+/* ── SHEET ── */
+const sheets = {
+  'sheet-cam': {
+    title: 'Camera System Details',
+    body: `
+      <div style="display:flex;justify-content:center;padding:10px 0 18px">
+        <svg width="260" height="80" viewBox="0 0 300 80">
+          <rect x="10" y="24" width="280" height="32" rx="16" fill="#1A3356" stroke="#2A4E7A" stroke-width="1.2"/>
+          <rect x="10" y="28" width="280" height="8" rx="4" fill="#2A4E7A" opacity=".5"/>
+          <rect x="10" y="38" width="280" height="6" rx="3" fill="#2A4E7A" opacity=".3"/>
+          <rect x="2" y="22" width="12" height="36" rx="4" fill="#1E344E" stroke="#2A4E7A"/>
+          <rect x="286" y="22" width="12" height="36" rx="4" fill="#1E344E" stroke="#2A4E7A"/>
+          <rect x="84" y="12" width="60" height="56" rx="5" fill="rgba(239,68,68,0.1)" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="4 2"/>
+          <rect x="84" y="0" width="80" height="16" rx="4" fill="rgba(239,68,68,0.85)"/>
+          <text x="124" y="12" font-size="9" fill="white" font-family="DM Sans,sans-serif" font-weight="700" text-anchor="middle">Scratch 94%</text>
+        </svg>
+      </div>
+      <div class="detail-row"><div class="detail-label">Camera Model</div><div class="detail-val" style="color:var(--accent)">Intel RealSense D435i</div></div>
+      <div class="detail-row"><div class="detail-label">Resolution</div><div class="detail-val">1280 × 720 px</div></div>
+      <div class="detail-row"><div class="detail-label">Frame Rate</div><div class="detail-val" style="color:var(--green)">60 FPS</div></div>
+      <div class="detail-row"><div class="detail-label">Depth Range</div><div class="detail-val">0.10 – 1.50 m</div></div>
+      <div class="detail-row"><div class="detail-label">FOV (H × V)</div><div class="detail-val">87° × 58°</div></div>
+      <div class="detail-row"><div class="detail-label">Exposure Mode</div><div class="detail-val">Auto HDR</div></div>
+      <div class="detail-row"><div class="detail-label">YOLO Model</div><div class="detail-val">best.pt v2.4</div></div>
+      <div class="detail-row"><div class="detail-label">Inference Time</div><div class="detail-val" style="color:var(--amber)">18.3 ms</div></div>
+      <div class="detail-row"><div class="detail-label">GPU Temp</div><div class="detail-val" style="color:var(--amber)">42 °C</div></div>
+      <div class="detail-row"><div class="detail-label">Session Uptime</div><div class="detail-val" style="color:var(--green)">3h 41m</div></div>
+    `
+  },
+  'sheet-defects': {
+    title: 'Defect Details',
+    body: `
+      <div style="display:flex;justify-content:center;padding:10px 0 20px;gap:24px">
+        <div style="text-align:center">
+          <div style="font-size:36px;font-weight:700;font-family:var(--mono);color:var(--red)">7</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">Total Defects</div>
+        </div>
+        <div style="width:1px;background:var(--border)"></div>
+        <div style="text-align:center">
+          <div style="font-size:36px;font-weight:700;font-family:var(--mono);color:var(--amber)">3</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">Critical</div>
+        </div>
+        <div style="width:1px;background:var(--border)"></div>
+        <div style="text-align:center">
+          <div style="font-size:36px;font-weight:700;font-family:var(--mono);color:var(--accent)">4</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">Minor</div>
+        </div>
+      </div>
+      <div class="detail-row"><div class="detail-label">Last detected</div><div class="detail-val" style="color:var(--red)">09:38 AM</div></div>
+      <div class="detail-row"><div class="detail-label">Defect rate</div><div class="detail-val">4.8% of batch</div></div>
+      <div class="detail-row"><div class="detail-label">Most common</div><div class="detail-val">Surface Crack</div></div>
+      <div class="detail-row"><div class="detail-label">Highest confidence</div><div class="detail-val" style="color:var(--red)">97% (Part #2041)</div></div>
+      <div class="detail-row"><div class="detail-label">Affected zones</div><div class="detail-val">A-3, B-1, B-2</div></div>
+      <div style="margin-top:14px">
+        <div class="bar-wrap"><div class="bar-label"><span>Surface Crack</span><span style="color:var(--red)">3 parts</span></div><div class="bar-track"><div class="bar-fill" style="width:75%;background:var(--red)"></div></div></div>
+        <div class="bar-wrap"><div class="bar-label"><span>Scratch</span><span style="color:var(--accent)">2 parts</span></div><div class="bar-track"><div class="bar-fill" style="width:50%;background:var(--accent)"></div></div></div>
+        <div class="bar-wrap"><div class="bar-label"><span>Depth Deviation</span><span style="color:var(--amber)">2 parts</span></div><div class="bar-track"><div class="bar-fill" style="width:50%;background:var(--amber)"></div></div></div>
+      </div>
+    `
+  },
+  'sheet-clean': {
+    title: 'Clean Parts Details',
+    body: `
+      <div style="display:flex;justify-content:center;padding:14px 0 20px">
+        <div style="text-align:center">
+          <div style="font-size:48px;font-weight:700;font-family:var(--mono);color:var(--green)">143</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:6px">Parts cleared this session</div>
+          <div style="margin-top:10px;display:inline-flex;align-items:center;gap:6px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.2);padding:4px 14px;border-radius:20px">
+            <span style="font-size:12px;color:var(--green);font-weight:600">95.2% pass rate</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-row"><div class="detail-label">Today total</div><div class="detail-val" style="color:var(--green)">+18 vs yesterday</div></div>
+      <div class="detail-row"><div class="detail-label">Batch A-11</div><div class="detail-val" style="color:var(--green)">50 / 50 ✓</div></div>
+      <div class="detail-row"><div class="detail-label">Batch B-12</div><div class="detail-val" style="color:var(--amber)">47 / 50 (in progress)</div></div>
+      <div class="detail-row"><div class="detail-label">Avg scan time</div><div class="detail-val">2.3 sec/part</div></div>
+      <div class="detail-row"><div class="detail-label">Throughput</div><div class="detail-val" style="color:var(--accent)">26 parts/min</div></div>
+    `
+  },
+  'sheet-accuracy': {
+    title: 'Model Accuracy',
+    body: `
+      <div style="display:flex;justify-content:center;padding:16px 0">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="56" fill="none" stroke="var(--border)" stroke-width="12"/>
+          <circle cx="70" cy="70" r="56" fill="none" stroke="var(--accent)" stroke-width="12"
+            stroke-dasharray="${0.948 * 2 * Math.PI * 56} ${2 * Math.PI * 56}"
+            stroke-dashoffset="${2 * Math.PI * 56 * 0.25}" stroke-linecap="round" transform="rotate(-90 70 70)"/>
+          <text x="70" y="65" text-anchor="middle" font-size="22" font-weight="700" fill="var(--accent)" font-family="JetBrains Mono,monospace">94.8%</text>
+          <text x="70" y="84" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="DM Sans,sans-serif">Accuracy</text>
+        </svg>
+      </div>
+      <div class="detail-row"><div class="detail-label">Model</div><div class="detail-val">YOLO v8 best.pt</div></div>
+      <div class="detail-row"><div class="detail-label">Version</div><div class="detail-val">v2.4 (latest)</div></div>
+      <div class="detail-row"><div class="detail-label">Precision</div><div class="detail-val" style="color:var(--green)">96.1%</div></div>
+      <div class="detail-row"><div class="detail-label">Recall</div><div class="detail-val" style="color:var(--accent)">93.6%</div></div>
+      <div class="detail-row"><div class="detail-label">mAP@0.5</div><div class="detail-val">0.941</div></div>
+      <div class="detail-row"><div class="detail-label">vs Yesterday</div><div class="detail-val" style="color:var(--green)">▲ +0.3%</div></div>
+    `
+  },
+  'sheet-depth': {
+    title: 'Depth Analysis',
+    body: `
+      <div class="detail-row"><div class="detail-label">Current depth</div><div class="detail-val" style="color:var(--amber)">0.31 m</div></div>
+      <div class="detail-row"><div class="detail-label">Min depth (session)</div><div class="detail-val">0.10 m</div></div>
+      <div class="detail-row"><div class="detail-label">Max depth (session)</div><div class="detail-val">1.48 m</div></div>
+      <div class="detail-row"><div class="detail-label">Configured range</div><div class="detail-val">0.10 – 1.50 m</div></div>
+      <div class="detail-row"><div class="detail-label">Depth scale</div><div class="detail-val">0.001 m/unit</div></div>
+      <div class="detail-row"><div class="detail-label">Anomalies detected</div><div class="detail-val" style="color:var(--amber)">2 today</div></div>
+      <div class="detail-row"><div class="detail-label">Threshold</div><div class="detail-val">± 0.5 mm</div></div>
+    `
+  },
+  'sheet-breakdown': {
+    title: 'Full Defect Breakdown',
+    body: `
+      <div class="bar-wrap" style="margin-top:8px"><div class="bar-label"><span>Surface Crack</span><span style="color:var(--red)">38% · 24 parts</span></div><div class="bar-track"><div class="bar-fill" style="width:38%;background:var(--red)"></div></div></div>
+      <div class="bar-wrap"><div class="bar-label"><span>Depth Deviation</span><span style="color:var(--amber)">29% · 18 parts</span></div><div class="bar-track"><div class="bar-fill" style="width:29%;background:var(--amber)"></div></div></div>
+      <div class="bar-wrap"><div class="bar-label"><span>Scratch</span><span style="color:var(--accent)">21% · 13 parts</span></div><div class="bar-track"><div class="bar-fill" style="width:21%;background:var(--accent)"></div></div></div>
+      <div class="bar-wrap"><div class="bar-label"><span>Contamination</span><span style="color:var(--accent2)">12% · 7 parts</span></div><div class="bar-track"><div class="bar-fill" style="width:12%;background:var(--accent2)"></div></div></div>
+      <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+        <div class="detail-row"><div class="detail-label">Total defects</div><div class="detail-val">62</div></div>
+        <div class="detail-row"><div class="detail-label">Critical (flag)</div><div class="detail-val" style="color:var(--red)">24</div></div>
+        <div class="detail-row"><div class="detail-label">Auto-rejected</div><div class="detail-val" style="color:var(--red)">18</div></div>
+        <div class="detail-row"><div class="detail-label">Pending review</div><div class="detail-val" style="color:var(--amber)">12</div></div>
+      </div>
+    `
+  },
+  'sheet-weekly': {
+    title: 'Weekly Report',
+    body: `
+      <div class="detail-row"><div class="detail-label">Mon May 1</div><div class="detail-val">218 scanned · 8 defects</div></div>
+      <div class="detail-row"><div class="detail-label">Tue May 2</div><div class="detail-val">197 scanned · 12 defects</div></div>
+      <div class="detail-row"><div class="detail-label">Wed May 3</div><div class="detail-val">226 scanned · 6 defects</div></div>
+      <div class="detail-row"><div class="detail-label">Thu May 4</div><div class="detail-val">207 scanned · 9 defects</div></div>
+      <div class="detail-row"><div class="detail-label" style="color:var(--accent)">Fri May 5 (Today)</div><div class="detail-val" style="color:var(--accent)">258 scanned · 7 so far</div></div>
+      <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+        <div class="detail-row"><div class="detail-label">Week total</div><div class="detail-val" style="color:var(--green)">1,284 parts</div></div>
+        <div class="detail-row"><div class="detail-label">Week defects</div><div class="detail-val" style="color:var(--red)">42 total</div></div>
+        <div class="detail-row"><div class="detail-label">Best day</div><div class="detail-val" style="color:var(--green)">Wed (2.7% rate)</div></div>
+      </div>
+    `
+  },
+  'sheet-uptime': {
+    title: 'System Uptime',
+    body: `
+      <div style="text-align:center;padding:16px 0">
+        <div style="font-size:48px;font-weight:700;font-family:var(--mono);color:var(--green)">99.1%</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px">This week</div>
+      </div>
+      <div class="detail-row"><div class="detail-label">Total uptime</div><div class="detail-val" style="color:var(--green)">59h 28m</div></div>
+      <div class="detail-row"><div class="detail-label">Downtime</div><div class="detail-val" style="color:var(--red)">32 min (2 events)</div></div>
+      <div class="detail-row"><div class="detail-label">Last restart</div><div class="detail-val">Mon 06:02 AM</div></div>
+      <div class="detail-row"><div class="detail-label">SLA target</div><div class="detail-val">99.0%  ✓</div></div>
+    `
+  },
+  'sheet-mttr': {
+    title: 'Scan Performance',
+    body: `
+      <div style="text-align:center;padding:16px 0">
+        <div style="font-size:48px;font-weight:700;font-family:var(--mono);color:var(--amber)">2.3s</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px">Average per part</div>
+      </div>
+      <div class="detail-row"><div class="detail-label">Fastest scan</div><div class="detail-val" style="color:var(--green)">1.7 s</div></div>
+      <div class="detail-row"><div class="detail-label">Slowest scan</div><div class="detail-val" style="color:var(--red)">4.1 s</div></div>
+      <div class="detail-row"><div class="detail-label">Inference time</div><div class="detail-val">18.3 ms</div></div>
+      <div class="detail-row"><div class="detail-label">Throughput</div><div class="detail-val">26 parts/min</div></div>
+    `
+  },
+  'sheet-perf': {
+    title: 'Team Performance',
+    body: `
+      <div class="detail-row"><div class="detail-label" style="font-weight:600">Ahmed Hassan</div><div class="detail-val" style="color:var(--accent)">312 scans · 3 flags</div></div>
+      <div class="bar-wrap" style="margin-top:-4px"><div class="bar-track"><div class="bar-fill" style="width:95%;background:var(--accent)"></div></div></div>
+      <div class="detail-row"><div class="detail-label" style="font-weight:600">Sara Mostafa</div><div class="detail-val" style="color:var(--green)">287 scans · 1 flag</div></div>
+      <div class="bar-wrap" style="margin-top:-4px"><div class="bar-track"><div class="bar-fill" style="width:87%;background:var(--green)"></div></div></div>
+      <div class="detail-row"><div class="detail-label" style="font-weight:600">Karim Adel</div><div class="detail-val" style="color:var(--accent2)">241 scans · 2 flags</div></div>
+      <div class="bar-wrap" style="margin-top:-4px"><div class="bar-track"><div class="bar-fill" style="width:73%;background:var(--accent2)"></div></div></div>
+      <div class="detail-row"><div class="detail-label" style="font-weight:600">Nour El-Din</div><div class="detail-val" style="color:var(--muted)">204 scans · 0 flags</div></div>
+      <div class="bar-wrap" style="margin-top:-4px"><div class="bar-track"><div class="bar-fill" style="width:62%;background:var(--muted)"></div></div></div>
+      <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+        <div class="detail-row"><div class="detail-label">Shift total</div><div class="detail-val">1,044 scans</div></div>
+        <div class="detail-row"><div class="detail-label">Team accuracy</div><div class="detail-val" style="color:var(--green)">96.2%</div></div>
+      </div>
+    `
+  }
+};
+
+const alertData = [
+  { title:'Critical Defect · Part #2041', body:`
+    <div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:14px;padding:14px;margin-bottom:14px">
+      <div style="font-size:12px;color:var(--red);font-weight:700;margin-bottom:8px">⚠ CRITICAL DEFECT</div>
+      <svg width="100%" height="70" viewBox="0 0 300 70">
+        <rect x="10" y="20" width="280" height="30" rx="15" fill="#1A3356" stroke="#2A4E7A" stroke-width="1"/>
+        <rect x="10" y="24" width="280" height="6" rx="3" fill="#2A4E7A" opacity=".5"/>
+        <rect x="80" y="10" width="55" height="50" rx="5" fill="rgba(239,68,68,0.1)" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="4 2"/>
+        <text x="107" y="7" font-size="9" fill="#EF4444" font-family="DM Sans" text-anchor="middle" font-weight="700">Crack 97%</text>
+      </svg>
+    </div>
+    <div class="detail-row"><div class="detail-label">Part ID</div><div class="detail-val" style="color:var(--red)">#2041</div></div>
+    <div class="detail-row"><div class="detail-label">Defect type</div><div class="detail-val">Surface Crack</div></div>
+    <div class="detail-row"><div class="detail-label">Confidence</div><div class="detail-val" style="color:var(--red)">97%</div></div>
+    <div class="detail-row"><div class="detail-label">Zone</div><div class="detail-val">A-3</div></div>
+    <div class="detail-row"><div class="detail-label">Detected at</div><div class="detail-val">09:38:14 AM</div></div>
+    <div class="detail-row"><div class="detail-label">Detected by</div><div class="detail-val">Ahmed Hassan</div></div>
+    <div class="detail-row"><div class="detail-label">Status</div><div class="detail-val"><span class="badge badge-red">Pending Review</span></div></div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn-sm btn-reject" style="padding:10px">Reject Part</button>
+      <button class="btn-sm btn-approve" style="padding:10px">Approve & Flag</button>
+    </div>
+  `},
+  { title:'Depth Anomaly · Part #2038', body:`
+    <div class="detail-row"><div class="detail-label">Part ID</div><div class="detail-val" style="color:var(--amber)">#2038</div></div>
+    <div class="detail-row"><div class="detail-label">Deviation</div><div class="detail-val" style="color:var(--amber)">+0.8 mm</div></div>
+    <div class="detail-row"><div class="detail-label">Zone</div><div class="detail-val">B-1</div></div>
+    <div class="detail-row"><div class="detail-label">Threshold</div><div class="detail-val">± 0.5 mm</div></div>
+    <div class="detail-row"><div class="detail-label">Detected at</div><div class="detail-val">09:21:03 AM</div></div>
+    <div class="detail-row"><div class="detail-label">Status</div><div class="detail-val"><span class="badge badge-yellow">Warning</span></div></div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn-sm btn-reject" style="padding:10px">Flag for QA</button>
+      <button class="btn-sm btn-approve" style="padding:10px">Clear Anomaly</button>
+    </div>
+  `},
+  { title:'Batch B-12 · Multiple Defects', body:`
+    <div class="detail-row"><div class="detail-label">Batch ID</div><div class="detail-val" style="color:var(--red)">B-12</div></div>
+    <div class="detail-row"><div class="detail-label">Defects found</div><div class="detail-val" style="color:var(--red)">3 of 50</div></div>
+    <div class="detail-row"><div class="detail-label">Defect rate</div><div class="detail-val" style="color:var(--red)">6.0% (high)</div></div>
+    <div class="detail-row"><div class="detail-label">Auto action</div><div class="detail-val">Batch Halted</div></div>
+    <div class="detail-row"><div class="detail-label">Detected at</div><div class="detail-val">08:55:31 AM</div></div>
+    <div class="detail-row"><div class="detail-label">Status</div><div class="detail-val"><span class="badge badge-red">Halted</span></div></div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn-sm btn-reject" style="padding:10px">Reject Batch</button>
+      <button class="btn-sm btn-approve" style="padding:10px">Resume Batch</button>
+    </div>
+  `},
+  { title:'Batch A-11 Cleared', body:`
+    <div class="detail-row"><div class="detail-label">Batch ID</div><div class="detail-val" style="color:var(--green)">A-11</div></div>
+    <div class="detail-row"><div class="detail-label">Result</div><div class="detail-val" style="color:var(--green)">50 / 50 PASS</div></div>
+    <div class="detail-row"><div class="detail-label">Total time</div><div class="detail-val">14m 22s</div></div>
+    <div class="detail-row"><div class="detail-label">Throughput</div><div class="detail-val">26 parts/min</div></div>
+    <div class="detail-row"><div class="detail-label">Cleared at</div><div class="detail-val">08:30:45 AM</div></div>
+    <div class="detail-row"><div class="detail-label">Inspector</div><div class="detail-val">Sara Mostafa</div></div>
+    <div class="detail-row"><div class="detail-label">Status</div><div class="detail-val"><span class="badge badge-green">Approved</span></div></div>
+  `},
+  { title:'Model Updated · v2.4', body:`
+    <div class="detail-row"><div class="detail-label">Model</div><div class="detail-val">YOLO v8 best.pt</div></div>
+    <div class="detail-row"><div class="detail-label">Version</div><div class="detail-val" style="color:var(--accent)">v2.4 (new)</div></div>
+    <div class="detail-row"><div class="detail-label">Previous</div><div class="detail-val">v2.3</div></div>
+    <div class="detail-row"><div class="detail-label">Accuracy change</div><div class="detail-val" style="color:var(--green)">+1.2%</div></div>
+    <div class="detail-row"><div class="detail-label">Inference time</div><div class="detail-val" style="color:var(--green)">-3ms faster</div></div>
+    <div class="detail-row"><div class="detail-label">Deployed at</div><div class="detail-val">07:00:00 AM</div></div>
+    <div class="detail-row"><div class="detail-label">Deployed by</div><div class="detail-val">System Auto-update</div></div>
+  `}
+];
+
+const userData = [
+  {init:'AH',name:'Ahmed Hassan',role:'Admin · All access',color:'rgba(0,212,255,0.18)',tc:'#00D4FF',status:'Active',statusClass:'badge-green',scans:312,zone:'All zones',since:'Jan 2024',lastSeen:'Active now'},
+  {init:'SM',name:'Sara Mostafa',role:'Inspector · Zone A',color:'rgba(34,197,94,0.15)',tc:'#22C55E',status:'Active',statusClass:'badge-green',scans:287,zone:'Zone A',since:'Mar 2024',lastSeen:'Active now'},
+  {init:'KA',name:'Karim Adel',role:'Inspector · Zone B',color:'rgba(123,94,167,0.2)',tc:'#A78BFA',status:'Active',statusClass:'badge-green',scans:241,zone:'Zone B',since:'Feb 2024',lastSeen:'Active now'},
+  {init:'NE',name:'Nour El-Din',role:'Viewer · Reports only',color:'rgba(245,158,11,0.15)',tc:'#FCD34D',status:'Away',statusClass:'badge-yellow',scans:204,zone:'Reports',since:'May 2024',lastSeen:'12 min ago'},
+  {init:'MR',name:'Mohamed Ramy',role:'Inspector · Zone C',color:'rgba(91,122,157,0.12)',tc:'#7C93B8',status:'Offline',statusClass:'badge-red',scans:0,zone:'Zone C',since:'Apr 2024',lastSeen:'Yesterday'},
+];
+
+const reviewItems = [
+  {id:'#2041',type:'Surface Crack',conf:'97%',color:'var(--red)',status:'Pending',part:'Cable A · Batch B-12',time:'09:38'},
+  {id:'#2038',type:'Depth Deviation',conf:'88%',color:'var(--amber)',status:'Pending',part:'Cable B · Batch B-12',time:'09:21'},
+  {id:'#2035',type:'Scratch',conf:'94%',color:'var(--accent)',status:'Reviewed',part:'Cable A · Batch B-11',time:'08:50'},
+  {id:'#2031',type:'Contamination',conf:'82%',color:'var(--accent2)',status:'Approved',part:'Cable C · Batch A-11',time:'08:22'},
+];
+
+function openSheet(id) {
+  const s = sheets[id]; if (!s) return;
+  document.getElementById('sheetTitle').textContent = s.title;
+  document.getElementById('sheetBody').innerHTML = s.body;
+  document.getElementById('sheetOverlay').classList.add('open');
+}
+
+function openAlertSheet(idx) {
+  const a = alertData[idx]; if (!a) return;
+  document.getElementById('sheetTitle').textContent = a.title;
+  document.getElementById('sheetBody').innerHTML = a.body;
+  document.getElementById('sheetOverlay').classList.add('open');
+}
+
+function openUserSheet(idx) {
+  const u = userData[idx];
+  document.getElementById('sheetTitle').textContent = u.name;
+  document.getElementById('sheetBody').innerHTML = `
+    <div style="display:flex;align-items:center;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:6px">
+      <div style="width:56px;height:56px;border-radius:50%;background:${u.color};border:2px solid ${u.tc}33;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:${u.tc}">${u.init}</div>
+      <div>
+        <div style="font-size:16px;font-weight:700">${u.name}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">${u.role}</div>
+        <span class="badge ${u.statusClass}" style="margin-top:6px;display:inline-block">${u.status}</span>
+      </div>
+    </div>
+    <div class="detail-row"><div class="detail-label">Last seen</div><div class="detail-val">${u.lastSeen}</div></div>
+    <div class="detail-row"><div class="detail-label">Assigned zone</div><div class="detail-val">${u.zone}</div></div>
+    <div class="detail-row"><div class="detail-label">Scans today</div><div class="detail-val" style="color:${u.tc}">${u.scans}</div></div>
+    <div class="detail-row"><div class="detail-label">Member since</div><div class="detail-val">${u.since}</div></div>
+    <div class="detail-row"><div class="detail-label">Flags raised</div><div class="detail-val" style="color:var(--amber)">3</div></div>
+    <div class="detail-row"><div class="detail-label">Approval rate</div><div class="detail-val" style="color:var(--green)">96.2%</div></div>
+  `;
+  document.getElementById('sheetOverlay').classList.add('open');
+}
+
+function openReviewSheet(idx) {
+  const r = reviewItems[idx];
+  document.getElementById('sheetTitle').textContent = `Part ${r.id} · ${r.type}`;
+  document.getElementById('sheetBody').innerHTML = `
+    <div style="display:flex;justify-content:center;padding:10px 0 16px">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 20px;width:100%">
+        <svg width="100%" height="70" viewBox="0 0 300 70">
+          <rect x="10" y="20" width="280" height="30" rx="15" fill="#1A3356" stroke="#2A4E7A" stroke-width="1"/>
+          <rect x="10" y="24" width="280" height="6" rx="3" fill="#2A4E7A" opacity=".5"/>
+          ${r.type==='Surface Crack'?`<rect x="80" y="10" width="55" height="50" rx="5" fill="rgba(239,68,68,0.1)" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="4 2"/><text x="107" y="7" font-size="9" fill="#EF4444" font-family="DM Sans" text-anchor="middle" font-weight="700">Crack ${r.conf}</text>`:''}
+          ${r.type==='Scratch'?`<rect x="120" y="12" width="50" height="46" rx="5" fill="rgba(0,212,255,0.08)" stroke="#00D4FF" stroke-width="1.5" stroke-dasharray="4 2"/><text x="145" y="9" font-size="9" fill="#00D4FF" font-family="DM Sans" text-anchor="middle" font-weight="700">Scratch ${r.conf}</text>`:''}
+          ${r.type==='Depth Deviation'?`<circle cx="150" cy="35" r="16" fill="rgba(245,158,11,0.1)" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4 2"/><text x="150" y="10" font-size="9" fill="#F59E0B" font-family="DM Sans" text-anchor="middle" font-weight="700">Depth ${r.conf}</text>`:''}
+          ${r.type==='Contamination'?`<rect x="60" y="14" width="40" height="42" rx="5" fill="rgba(123,94,167,0.1)" stroke="#7B5EA7" stroke-width="1.5" stroke-dasharray="4 2"/><text x="80" y="10" font-size="9" fill="#7B5EA7" font-family="DM Sans" text-anchor="middle" font-weight="700">Contam ${r.conf}</text>`:''}
+        </svg>
+      </div>
+    </div>
+    <div class="detail-row"><div class="detail-label">Part ID</div><div class="detail-val">${r.id}</div></div>
+    <div class="detail-row"><div class="detail-label">Defect Type</div><div class="detail-val" style="color:${r.color}">${r.type}</div></div>
+    <div class="detail-row"><div class="detail-label">Confidence</div><div class="detail-val" style="color:${r.color}">${r.conf}</div></div>
+    <div class="detail-row"><div class="detail-label">Location</div><div class="detail-val">${r.part}</div></div>
+    <div class="detail-row"><div class="detail-label">Detected at</div><div class="detail-val">${r.time} AM</div></div>
+    <div class="detail-row"><div class="detail-label">Status</div><div class="detail-val"><span class="badge ${r.status==='Pending'?'badge-yellow':r.status==='Reviewed'?'badge-blue':'badge-green'}">${r.status}</span></div></div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn-sm btn-reject" style="padding:10px" onclick="closeSheetDirect()">Reject Part</button>
+      <button class="btn-sm btn-approve" style="padding:10px" onclick="closeSheetDirect()">Approve</button>
+    </div>
+  `;
+  document.getElementById('sheetOverlay').classList.add('open');
+}
+
+function closeSheet(e) {
+  if(e.target===document.getElementById('sheetOverlay')) closeSheetDirect();
+}
+function closeSheetDirect() {
+  document.getElementById('sheetOverlay').classList.remove('open');
+}
+
+/* ── ALERT FILTERS ── */
+function filterAlerts(type, el) {
+  document.querySelectorAll('.filter-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.alert-item').forEach(item => {
+    const sev = item.dataset.sev;
+    item.style.display = (type==='all' || sev===type) ? 'flex' : 'none';
+  });
+}
+
+/* ── BUILD CHARTS ── */
+function buildHourlyChart() {
+  const el = document.getElementById('hourlyChart'); if(!el) return;
+  const data = [[18,1],[22,0],[25,2],[20,1],[28,3],[24,2],[30,1],[26,2],[32,4],[28,2],[35,5],[29,3],[33,7],[27,2]];
+  el.innerHTML = data.map(([c,d],i) => {
+    const tot = c+d, max=42, isLast=(i===data.length-1);
+    return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;justify-content:flex-end;cursor:pointer" onclick="openSheet('sheet-weekly')">
+      <div class="chart-bar" style="width:100%;background:${d>3?'var(--red)':'var(--red)'};height:${(d/max)*100}%;opacity:${d>3?1:0.7};min-height:${d>0?3:0}px"></div>
+      <div class="chart-bar" style="width:100%;background:var(--green);height:${(c/max)*100}%;opacity:${isLast?1:0.55}"></div>
+    </div>`;
+  }).join('');
+}
+
+function buildWeekChart() {
+  const el = document.getElementById('weekChart'); if(!el) return;
+  const days = [[218,8],[197,12],[226,6],[207,9],[258,7]];
+  el.innerHTML = days.map(([c,d],i) => {
+    const max=280, last=i===4;
+    return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;justify-content:flex-end;cursor:pointer" onclick="openSheet('sheet-weekly')">
+      <div class="chart-bar" style="width:100%;background:var(--red);border-radius:3px 3px 0 0;height:${(d/max)*80}px;opacity:${last?1:0.7}"></div>
+      <div class="chart-bar" style="width:100%;background:${last?'var(--accent)':'var(--green)'};height:${(c/max)*80}px;opacity:${last?0.9:0.55}"></div>
+    </div>`;
+  }).join('');
+}
+
+function buildSparklines() {
+  const d1=[3,5,2,4,7,3,6,4,7]; // defects
+  const d2=[18,22,20,25,19,24,28,22,26]; // clean
+  const s1=document.getElementById('spark1'); if(s1) s1.innerHTML=d1.map(v=>`<div class="spark-bar" style="height:${(v/8)*28}px;background:var(--red);opacity:${v>5?1:0.5}"></div>`).join('');
+  const s2=document.getElementById('spark2'); if(s2) s2.innerHTML=d2.map(v=>`<div class="spark-bar" style="height:${(v/30)*28}px;background:var(--green);opacity:0.6"></div>`).join('');
+}
+
+function buildReviewList() {
+  const el = document.getElementById('reviewList'); if(!el) return;
+  el.innerHTML = reviewItems.map((r,i) => `
+    <div class="review-card" onclick="openReviewSheet(${i})">
+      <div class="review-thumb" style="display:flex;align-items:center;justify-content:center">
+        <svg width="66" height="56" viewBox="0 0 200 70">
+          <rect x="8" y="22" width="184" height="26" rx="13" fill="#1A3356" stroke="#2A4E7A" stroke-width="1"/>
+          <rect x="8" y="26" width="184" height="5" rx="2.5" fill="#2A4E7A" opacity=".5"/>
+          ${r.type==='Surface Crack'?`<rect x="60" y="14" width="40" height="42" rx="4" fill="rgba(239,68,68,0.1)" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="3 2"/>`:''}
+          ${r.type==='Scratch'?`<rect x="80" y="16" width="36" height="38" rx="4" fill="rgba(0,212,255,0.08)" stroke="#00D4FF" stroke-width="1.5" stroke-dasharray="3 2"/>`:''}
+          ${r.type==='Depth Deviation'?`<circle cx="100" cy="35" r="14" fill="rgba(245,158,11,0.1)" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="3 2"/>`:''}
+          ${r.type==='Contamination'?`<rect x="50" y="18" width="32" height="34" rx="4" fill="rgba(123,94,167,0.1)" stroke="#7B5EA7" stroke-width="1.5" stroke-dasharray="3 2"/>`:''}
+        </svg>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:13.5px;font-weight:700">Part ${r.id}</span>
+          <span class="badge ${r.status==='Pending'?'badge-yellow':r.status==='Reviewed'?'badge-blue':'badge-green'}" style="font-size:9.5px">${r.status}</span>
+        </div>
+        <div style="font-size:12px;color:${r.color};margin-top:3px;font-weight:500">${r.type}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">${r.part} · ${r.time}</div>
+        <div style="font-size:11px;font-family:var(--mono);color:var(--muted);margin-top:3px">Conf: <span style="color:${r.color};font-weight:600">${r.conf}</span></div>
+        ${r.status==='Pending'?`<div class="review-actions">
+          <button class="btn-sm btn-approve" onclick="event.stopPropagation();this.parentElement.parentElement.parentElement.remove()">Approve</button>
+          <button class="btn-sm btn-reject" onclick="event.stopPropagation();this.parentElement.parentElement.parentElement.remove()">Reject</button>
+        </div>`:''}
+      </div>
+      <div style="color:var(--border2);font-size:16px;align-self:center;padding-left:6px">›</div>
+    </div>
+  `).join('');
+}
+
+function buildUserList() {
+  const el = document.getElementById('userList'); if(!el) return;
+  el.innerHTML = userData.map((u,i) => `
+    <div class="user-row" onclick="openUserSheet(${i})">
+      <div class="avatar" style="background:${u.color};border-color:${u.tc}33;color:${u.tc}">${u.init}</div>
+      <div style="flex:1">
+        <div class="user-name">${u.name}</div>
+        <div class="user-role">${u.role}</div>
+      </div>
+      <span class="badge ${u.statusClass}" style="font-size:10px">${u.status}</span>
+      <div class="user-chevron">›</div>
+    </div>
+  `).join('');
+}
+
+function buildPerfBars() {
+  const el = document.getElementById('perfBars'); if(!el) return;
+  el.innerHTML = userData.slice(0,3).map(u => `
+    <div class="bar-wrap">
+      <div class="bar-label">
+        <div style="display:flex;align-items:center;gap:6px">
+          <div style="width:6px;height:6px;border-radius:50%;background:${u.tc}"></div>
+          <span style="font-weight:500">${u.name.split(' ')[0]}</span>
+        </div>
+        <span style="font-family:var(--mono);color:${u.tc}">${u.scans}</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(u.scans/3.28)}%;background:${u.tc}"></div></div>
+    </div>
+  `).join('');
+}
+
+/* ── LIVE UPDATES ── */
+let frame = 3842;
+setInterval(() => {
+  const fps=document.getElementById('fps'), conf=document.getElementById('conf'),
+        dist=document.getElementById('dist'), temp=document.getElementById('temp'),
+        fn=document.getElementById('frameNum'), dc=document.getElementById('defect-count'),
+        dl=document.getElementById('depth-live');
+  if(fps) fps.textContent = 55 + Math.floor(Math.random()*6);
+  if(conf) conf.textContent = (89+Math.floor(Math.random()*8))+'%';
+  if(dist) dist.textContent = (0.30+Math.random()*0.25).toFixed(2)+'m';
+  if(temp) temp.textContent = (40+Math.floor(Math.random()*5))+'°C';
+  if(fn){ frame += Math.floor(Math.random()*3)+1; fn.textContent='F:0'+String(frame).padStart(4,'0'); }
+  if(dl) dl.textContent = (0.28+Math.random()*0.08).toFixed(2)+'m';
+}, 1100);
+
+/* ── INIT ── */
+buildHourlyChart();
+buildWeekChart();
+buildSparklines();
+buildReviewList();
+buildUserList();
+buildPerfBars();
+</script>
+</body>
+</html>
